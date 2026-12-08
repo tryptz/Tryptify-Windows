@@ -1,0 +1,168 @@
+name: Windows build
+
+# Tryptify for Windows (docs/windows-port.md): built, tested and packaged on
+# a real 64-bit Windows machine at every push to the port's branch,
+# windows-dec. This is the only place the touch library is compiled with
+# Visual C++ and the only place its tests run; a Linux machine skips them.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - windows-dec
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build, test and package (x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # This repository has no Android module (settings.gradle.kts), so the
+      # -Ptryptify.desktopOnly=true the app's repository needed is gone.
+      GRADLE_ARGS: --stacktrace --console=plain
+
+    steps:
+      # With the submodules: MilkDrop is projectM, which is one (and has one of its own).
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Say what this machine is
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Format-List
+          cmake --version
+          java -version
+
+      # projectM on a desktop calls OpenGL through GLEW (desktop/native/visualizer).
+      # The build finds it through the machine's own vcpkg (VCPKG_INSTALLATION_ROOT).
+      - name: GLEW, for MilkDrop
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install glew:x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # MilkDrop needs OpenGL 3.3, and this machine has no graphics card: the
+      # only OpenGL on it is Windows' own 1.1, which cannot draw off screen.
+      # Mesa's software renderer stands in, as this machine's OpenGL driver:
+      # Windows' own opengl32.dll hands over to the driver named under
+      # OpenGLDrivers\MSOGL where the display has none, which is how a PC's
+      # graphics driver is reached too. (Its DLLs beside java.exe and beside
+      # the program did nothing, in the run for 536fce23: Windows' own was
+      # still the one used.) It is on this machine only, never in the
+      # installer or the zip. Without it (no download, a changed archive) the
+      # run goes on and says MilkDrop was not drawn.
+      - name: A software OpenGL, to draw MilkDrop with
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Which Mesa: the newest of this series ("25.2"), or the newest of
+          # all when empty. 25.2 because Mesa 26.3.1 draws one of the test's
+          # presets without its background and 25.2.8 draws it whole, with
+          # nothing else changed (docs/windows-port.md, "MilkDrop"). Empty
+          # it for a run to see whether a later Mesa has put that right.
+          MESA_SERIES: "25.2"
+        run: |
+          $to = Join-Path $env:RUNNER_TEMP "mesa"
+          New-Item -ItemType Directory -Force $to | Out-Null
+          $tag = $null
+          if ($env:MESA_SERIES) {
+            $tags = gh release list --repo pal1000/mesa-dist-win --limit 80 --json tagName --jq ".[].tagName"
+            $tag = $tags | Where-Object { $_ -like "$($env:MESA_SERIES).*" } | Select-Object -First 1
+            Write-Host "Mesa asked for: $($env:MESA_SERIES).x; found: $tag"
+          }
+          if ($tag) {
+            gh release download $tag --repo pal1000/mesa-dist-win --pattern "mesa3d-*-release-msvc.7z" --dir $to
+          } else {
+            gh release download --repo pal1000/mesa-dist-win --pattern "mesa3d-*-release-msvc.7z" --dir $to
+          }
+          $archive = Get-ChildItem $to -Filter *.7z | Select-Object -First 1
+          if (-not $archive) { Write-Host "No Mesa was downloaded: MilkDrop will not be drawn in this run."; exit 0 }
+          Write-Host "Mesa: $($archive.Name), $($archive.Length) bytes"
+          7z x $archive.FullName "-o$to\files" -y | Out-Null
+          $from = Join-Path $to "files\x64"
+          if (-not (Test-Path (Join-Path $from "libgallium_wgl.dll"))) {
+            Write-Host "The archive has no x64\libgallium_wgl.dll:"
+            Get-ChildItem (Join-Path $to "files") -Recurse -Depth 1 | Select-Object -First 40 FullName | Format-Table -HideTableHeaders
+            exit 0
+          }
+          Write-Host "What Mesa's own system-wide set-up does, for comparison with the lines below:"
+          Get-ChildItem (Join-Path $to "files") -Filter *.cmd | ForEach-Object {
+            Select-String -Path $_.FullName -Pattern "OpenGLDrivers|libgallium_wgl|libglapi|dxil" | Select-Object -First 30 | ForEach-Object { Write-Host "  $($_.Filename): $($_.Line.Trim())" }
+          }
+          Write-Host "In x64:"; Get-ChildItem $from -Filter *.dll | ForEach-Object { Write-Host "  $($_.Name)" }
+          foreach ($name in "libgallium_wgl.dll", "libglapi.dll", "dxil.dll") {
+            $dll = Join-Path $from $name
+            if (Test-Path $dll) { Copy-Item $dll "$env:windir\System32" -Force; Write-Host "in System32: $name" }
+          }
+          $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\MSOGL"
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DLL -Value "libgallium_wgl.dll" -PropertyType String -Force | Out-Null
+          New-ItemProperty -Path $key -Name DriverVersion -Value 1 -PropertyType DWord -Force | Out-Null
+          New-ItemProperty -Path $key -Name Flags -Value 1 -PropertyType DWord -Force | Out-Null
+          New-ItemProperty -Path $key -Name Version -Value 2 -PropertyType DWord -Force | Out-Null
+          Get-ItemProperty -Path $key | Format-List DLL, DriverVersion, Flags, Version
+          "GALLIUM_DRIVER=llvmpipe" >> $env:GITHUB_ENV
+
+      - name: Build and test
+        shell: pwsh
+        run: .\gradlew.bat :desktop:test $env:GRADLE_ARGS.Split(' ')
+
+      - name: Package (installer and portable zip)
+        shell: pwsh
+        run: .\gradlew.bat :desktop:createDistributable :desktop:packageMsi :desktop:packagePortableZip $env:GRADLE_ARGS.Split(' ')
+
+      # The packaged program, with the Java it carries, checking itself:
+      # the window opens, the touch library loads from beside the program
+      # and a finger sent through the window's own messages arrives as one.
+      - name: Self-test of the packaged app
+        shell: pwsh
+        run: |
+          $exe = "desktop\build\compose\binaries\main\app\Tryptify\Tryptify.exe"
+          $report = Join-Path $env:RUNNER_TEMP "selftest.txt"
+          $app = Start-Process -FilePath $exe -ArgumentList "--selftest=$report" -PassThru
+          if (-not $app.WaitForExit(240000)) {
+            $app.Kill()
+            Write-Host "The packaged app did not finish its self-test in four minutes."
+          }
+          if (Test-Path $report) { Get-Content $report } else { Write-Host "No self-test report was written." }
+          Copy-Item $report desktop\build\selftest.txt -ErrorAction SilentlyContinue
+          if (-not (Test-Path $report) -or (Get-Content $report -Tail 1) -ne "selftest: passed") { exit 1 }
+
+      - name: Keep the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-reports
+          if-no-files-found: ignore
+          path: |
+            desktop/build/reports/tests
+            desktop/build/test-results
+            desktop/build/shell-pictures
+            desktop/build/selftest.txt
+
+      - name: Keep the installer and the portable zip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tryptify-windows-x64
+          if-no-files-found: ignore
+          path: |
+            desktop/build/compose/binaries/main/msi/*.msi
+            desktop/build/dist/*.zip

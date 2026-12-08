@@ -1,0 +1,228 @@
+[versions]
+agp = "9.0.0"
+kotlin = "2.1.0"
+ksp = "2.1.0-1.0.29"
+# Compose Multiplatform, for the Windows app (:desktop). 1.9.3 is what Haze
+# 1.7.1's desktop build is made against (the glass is drawn over Haze there
+# as on the phone), and it still takes Kotlin 2.1.0.
+composeMultiplatform = "1.9.3"
+composeBom = "2025.07.00"
+media3 = "1.5.1"
+hilt = "2.57.1"
+room = "2.7.1"
+paging = "3.3.5"
+ktor = "3.0.3"
+coil = "3.0.4"
+supabase = "3.4.1"
+lifecycle = "2.8.7"
+navigation = "2.8.5"
+workmanager = "2.10.0"
+datastore = "1.1.1"
+coroutines = "1.9.0"
+serialization = "1.7.3"
+glance = "1.1.1"
+palette = "1.0.0"
+castFramework = "22.0.0"
+credentials = "1.5.0-beta01"
+googleid = "1.1.1"
+accompanist = "0.36.0"
+haze = "1.7.1"
+nextlibMedia3ext = "0.8.4"
+profileinstaller = "1.4.1"
+jaudiotagger = "3.0.1"
+jflac = "1.5.2"
+jlayer = "1.0.1.4"
+zxing = "3.5.3"
+# StepMania themes, noteskins and announcers as 7z (zip needs nothing).
+commonsCompress = "1.27.1"
+xz = "1.10"
+# YouTube search and audio, extracted on the phone (data/youtube). From
+# JitPack; GPL-3.0-or-later, like the app.
+newpipeExtractor = "v0.26.5"
+shizuku = "13.1.5"
+# Java APIs newer than minSdk 26 that NewPipeExtractor calls on every search
+# and extraction (URLEncoder/URLDecoder with a Charset, Collectors.
+# toUnmodifiableList: Android 13). Only the nio flavour covers the URL
+# coders; NewPipe's own app uses the same.
+desugarJdkLibs = "2.1.5"
+junit = "4.13.2"
+robolectric = "4.14.1"
+
+baselineprofile = "1.4.0"
+benchmark = "1.4.0"
+androidxTestJunit = "1.2.1"
+uiautomator = "2.3.0"
+
+[libraries]
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
+newpipe-extractor = { group = "com.github.TeamNewPipe", name = "NewPipeExtractor", version.ref = "newpipeExtractor" }
+shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
+desugar-jdk-libs-nio = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugarJdkLibs" }
+# Compose
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+compose-material-icons = { group = "androidx.compose.material", name = "material-icons-extended" }
+compose-activity = { group = "androidx.activity", name = "activity-compose", version = "1.9.3" }
+
+# Lifecycle
+lifecycle-runtime = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycle" }
+
+# Navigation
+navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+
+# Media3
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
+media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
+media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
+media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+media3-cast = { group = "androidx.media3", name = "media3-cast", version.ref = "media3" }
+media3-transformer = { group = "androidx.media3", name = "media3-transformer", version.ref = "media3" }
+media3-muxer = { group = "androidx.media3", name = "media3-muxer", version.ref = "media3" }
+
+# NextLib — prebuilt Media3 FFmpeg audio decoder extension. Ships libavcodec +
+# libavformat as JNI .so files alongside the androidx.media3.decoder.ffmpeg
+# glue from the official Media3 source tree, so FfmpegAudioRenderer works
+# without having to cross-compile FFmpeg ourselves. Covers codecs MediaCodec
+# can't: DSD, APE, TAK, WavPack, Musepack, TrueHD, DTS, MLP, etc. LGPL build.
+nextlib-media3ext = { group = "io.github.anilbeesetti.nextlib", name = "nextlib-media3ext", version.ref = "nextlibMedia3ext" }
+
+# JAudioTagger — pure-JVM audio metadata read/write. Used to embed Vorbis
+# comments (TITLE/VERSION/COMMENT) into downloaded FLACs and to read the THX
+# designation back from a file on rescan. MediaMetadataRetriever is read-only
+# and can't see custom Vorbis comments, hence a real tag library.
+jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
+# Tryptify for Windows' first decoders, pure Java so they run wherever its
+# tests do: jFLAC (FLAC) and JLayer (MP3, LGPL-2.1). Not in the phone's build.
+jflac = { group = "org.jflac", name = "jflac-codec", version.ref = "jflac" }
+jlayer = { group = "com.googlecode.soundlibs", name = "jlayer", version.ref = "jlayer" }
+# androidx.lifecycle's Compose side for the desktop (collectAsStateWithLifecycle,
+# LocalLifecycleOwner): JetBrains' build of it, the version Compose
+# Multiplatform 1.9.3 itself resolves.
+lifecycle-runtime-compose-desktop = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version = "2.9.6" }
+# Dispatchers.Main on a desktop JVM is Swing's event thread, and it is a
+# module of its own: without it the lifecycle's collectors throw "Module with
+# the Main dispatcher is missing". The version is the kotlinx-coroutines-core
+# the desktop build resolves (:desktop:dependencies), not the phone's.
+kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version = "1.8.1" }
+# The desktop tests set the main dispatcher to the thread that draws their scene (OnScreen). Same version.
+kotlinx-coroutines-test-desktop = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version = "1.8.1" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+
+# Hilt
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
+hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
+hilt-work = { group = "androidx.hilt", name = "hilt-work", version = "1.2.0" }
+hilt-work-compiler = { group = "androidx.hilt", name = "hilt-compiler", version = "1.2.0" }
+
+# Room
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# Ktor
+ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serialization-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
+ktor-client-websockets = { group = "io.ktor", name = "ktor-client-websockets", version.ref = "ktor" }
+
+# Coil
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+
+# DataStore
+datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+
+# WorkManager
+work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workmanager" }
+
+# Kotlin
+kotlinx-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+
+# Supabase
+supabase-bom = { group = "io.github.jan-tennert.supabase", name = "bom", version.ref = "supabase" }
+supabase-auth = { group = "io.github.jan-tennert.supabase", name = "auth-kt" }
+supabase-compose-auth = { group = "io.github.jan-tennert.supabase", name = "compose-auth" }
+supabase-compose-auth-ui = { group = "io.github.jan-tennert.supabase", name = "compose-auth-ui" }
+supabase-postgrest = { group = "io.github.jan-tennert.supabase", name = "postgrest-kt" }
+
+# Glance (Widgets)
+glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
+
+# Palette
+palette = { group = "androidx.palette", name = "palette-ktx", version.ref = "palette" }
+
+# Cast
+cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "castFramework" }
+
+# AndroidX Core
+core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.15.0" }
+core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version = "1.0.1" }
+browser = { group = "androidx.browser", name = "browser", version = "1.8.0" }
+webkit = { group = "androidx.webkit", name = "webkit", version = "1.12.1" }
+
+# Media (for Android Auto)
+media = { group = "androidx.media", name = "media", version = "1.7.0" }
+
+# Security
+security-crypto = { group = "androidx.security", name = "security-crypto", version = "1.1.0-alpha06" }
+
+# Credentials (Google Sign-In)
+credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+
+# Accompanist
+accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
+
+# Haze (Glassmorphism blur)
+haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+haze-materials = { group = "dev.chrisbanes.haze", name = "haze-materials", version.ref = "haze" }
+
+# Baseline profile installer — AOT-compiles hot Compose code paths on first
+# install instead of paying 16 MB / 10 MB / 4.4 MB JIT compiles for
+# NowPlayingScreen / MixerScreen / FLChannelStrip the first time the user
+# opens those screens.
+profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+
+# Testing
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
+androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
+androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
+
+# Compose UI tests, run on the JVM under Robolectric rather than on a device.
+# The mode's navigation and its accessibility labels are worth a real
+# assertion, and an instrumented-only suite is one nobody runs.
+compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core-ktx", version = "1.6.1" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+jetbrains-compose = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

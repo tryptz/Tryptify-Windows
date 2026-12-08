@@ -1,0 +1,38 @@
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+gradle-*/
+
+# Local configuration (an SDK path, the servers' secret addresses)
+local.properties
+.env
+
+# Signing: never committed
+*.jks
+*.keystore
+*.pfx
+*.p12
+keystore.properties
+
+# Native build folders
+.cxx/
+cmake-build-*/
+compile_commands.json
+
+# IDEs
+*.iml
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Scratch files at the root (a pasted log, a downloaded font): anchored, so
+# they mean "at the root" and nothing more.
+/*.txt
+/*.csv
+/*.ttf
+/*.json
+/*.py
